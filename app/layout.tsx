@@ -1,53 +1,78 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atmosphere } from "@/components/Atmosphere";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { JsonLd } from "@/components/JsonLd";
 import { Toaster } from "sonner";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://foxinal.dev"),
-  title: "Foxinal — SSH connections, organized.",
-  description:
-    "Local-first SSH & SFTP desktop client. Nested host groups, multi-tab terminals, dual-pane files, and an optional encrypted vault. Built with Tauri and Rust.",
-  keywords: [
-    "SSH client",
-    "SFTP client",
-    "Tauri",
-    "Rust",
-    "Terminal",
-    "local-first",
-    "developer tools",
-    "sysadmin",
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B10" },
+    { media: "(prefers-color-scheme: light)", color: "#ea580c" },
   ],
-  authors: [{ name: "Foxinal Team" }],
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "dark",
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    template: `%s — ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  keywords: [...siteConfig.keywords],
+  authors: [{ name: "Foxinal Team", url: siteConfig.url }],
+  creator: "Foxinal Team",
+  publisher: "Foxinal Team",
+  applicationName: siteConfig.name,
+  category: "technology",
   icons: {
-    icon: "/logo.svg",
-    apple: "/app-icon.png",
+    icon: [{ url: "/logo.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/app-icon.png", sizes: "1024x1024", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: absoluteUrl("/"),
   },
   openGraph: {
-    title: "Foxinal — SSH connections, organized.",
-    description:
-      "Local-first SSH & SFTP for macOS and Linux. Nested groups, terminals, dual-pane SFTP, optional vault.",
-    url: "https://foxinal.dev",
-    siteName: "Foxinal",
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.shortDescription,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
     images: [
       {
-        url: "/app-icon.png",
+        url: siteConfig.ogImage,
         width: 1024,
         height: 1024,
-        alt: "Foxinal",
+        alt: `${siteConfig.name} app icon`,
       },
     ],
-    locale: "en_US",
+    locale: siteConfig.locale,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Foxinal — SSH connections, organized.",
-    description:
-      "Local-first SSH & SFTP for macOS and Linux. Nested groups, terminals, dual-pane SFTP, optional vault.",
-    images: ["/app-icon.png"],
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.shortDescription,
+    images: [siteConfig.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  other: {
+    "github:repo": siteConfig.githubApp,
   },
 };
 
@@ -67,9 +92,18 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-orange-500/30 selection:text-[var(--submit-fg)]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-orange-600 focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+        >
+          Skip to content
+        </a>
+        <JsonLd />
         <Atmosphere />
         <Navbar />
-        <main className="flex-1 w-full min-w-0">{children}</main>
+        <main id="main-content" className="flex-1 w-full min-w-0">
+          {children}
+        </main>
         <Footer />
         <Toaster position="bottom-right" richColors theme="dark" />
       </body>

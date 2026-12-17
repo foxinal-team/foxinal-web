@@ -1,9 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getChangelogs } from "@/lib/supabase";
 import { formatDate } from "@/lib/utils";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +16,25 @@ import {
   IconRocket,
 } from "@tabler/icons-react";
 
-export const metadata = {
-  title: "Changelog & Releases — Foxinal",
+export const metadata: Metadata = {
+  title: "Changelog & releases",
   description:
-    "Explore release notes, new features, performance updates, and bug fixes for the Foxinal SSH & SFTP desktop client.",
+    "Release notes, new features, and fixes for the Foxinal SSH & SFTP desktop client. Download macOS and Linux builds for every version.",
+  alternates: {
+    canonical: absoluteUrl("/changelog"),
+  },
+  openGraph: {
+    title: `Changelog & releases — ${siteConfig.name}`,
+    description:
+      "Release notes and downloads for Foxinal on macOS and Linux.",
+    url: absoluteUrl("/changelog"),
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Changelog — ${siteConfig.name}`,
+    description: "Release notes and desktop builds for Foxinal.",
+  },
 };
 
 export const revalidate = 60; // Revalidate every minute

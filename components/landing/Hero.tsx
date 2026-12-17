@@ -24,7 +24,7 @@ export function Hero() {
             <div className="relative flex items-center justify-center">
               <Image
                 src="/logo.svg"
-                alt=""
+                alt="Foxinal"
                 width={96}
                 height={96}
                 priority

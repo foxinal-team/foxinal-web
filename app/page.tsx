@@ -1,8 +1,21 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/landing/Hero";
 import { FeatureSections } from "@/components/landing/FeatureSections";
 import { LocalFirst } from "@/components/landing/LocalFirst";
 import { DownloadCTA } from "@/components/landing/DownloadCTA";
 import { SectionDivider } from "@/components/landing/SectionDivider";
+import { absoluteUrl, siteConfig } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: absoluteUrl("/"),
+  },
+  openGraph: {
+    url: absoluteUrl("/"),
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.shortDescription,
+  },
+};
 
 export default function HomePage() {
   return (

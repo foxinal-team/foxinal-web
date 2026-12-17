@@ -47,6 +47,12 @@ foxinal-web/
    ```
 4. Restart `pnpm dev`. Feedback/changelog then read/write real tables.
 
+## SEO
+
+- Canonical base: `NEXT_PUBLIC_SITE_URL` (`lib/site.ts`) — set in Vercel to the live domain (`https://foxinal.vercel.app` or `https://foxinal.dev`).
+- `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, and JSON-LD (`components/JsonLd.tsx`) ship with the site.
+- Prefer meaningful `title` / `description` / `alternates.canonical` on every route (`feedback/layout.tsx` for the client page).
+
 ## Commands
 
 ```bash
