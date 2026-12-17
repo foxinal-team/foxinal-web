@@ -226,27 +226,26 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="py-12 sm:py-16 md:py-20">
+    <div className="py-10 sm:py-14 md:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        {/* Header with CTA */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
           <div className="space-y-3">
             <Badge variant="fox" className="px-3 py-1 text-xs">
-              Community Driven
+              Community
             </Badge>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white font-sans">
-              Feedback & Feature Requests
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white font-sans text-balance">
+              Feedback & requests
             </h1>
-            <p className="text-neutral-400 text-sm sm:text-base max-w-xl">
-              Help shape the future of Foxinal. Vote on your favorite feature ideas or submit bug reports directly to the core team.
+            <p className="text-neutral-400 text-sm sm:text-base max-w-xl leading-relaxed">
+              Vote on ideas or report bugs. The team reviews submissions regularly.
             </p>
           </div>
 
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button size="lg" className="btn-fox-primary h-11 px-5 gap-2 shrink-0">
+              <Button size="lg" className="btn-fox-primary h-11 w-full sm:w-auto px-5 gap-2 shrink-0">
                 <IconPlus size={18} stroke={2} />
-                <span>Submit Feedback</span>
+                <span>Submit feedback</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-lg">
@@ -368,68 +367,67 @@ export default function FeedbackPage() {
           </Dialog>
         </div>
 
-        {/* Filter Controls Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-8">
-          {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-neutral-900/60 border border-white/10">
-            <button
-              onClick={() => setActiveTab("all")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                activeTab === "all"
-                  ? "bg-white/10 text-white shadow-sm"
-                  : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              All Posts
-            </button>
-            <button
-              onClick={() => setActiveTab("feature")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                activeTab === "feature"
-                  ? "bg-orange-500/20 text-orange-300 border border-orange-500/30"
-                  : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              <IconBulb size={14} />
-              <span>Features</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("bug")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                activeTab === "bug"
-                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                  : "text-neutral-400 hover:text-white"
-              }`}
-            >
-              <IconBug size={14} />
-              <span>Bug Reports</span>
-            </button>
-          </div>
+        <div className="sticky top-16 z-30 -mx-4 sm:mx-0 px-4 sm:px-0 py-3 mb-6 sm:mb-8 border-b border-white/10 bg-[#0B0B10]/90 backdrop-blur-xl">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-900/60 border border-white/10 overflow-x-auto">
+              <button
+                onClick={() => setActiveTab("all")}
+                className={`shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                  activeTab === "all"
+                    ? "bg-white/10 text-white shadow-sm"
+                    : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                All
+              </button>
+              <button
+                onClick={() => setActiveTab("feature")}
+                className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                  activeTab === "feature"
+                    ? "bg-orange-500/20 text-orange-300 border border-orange-500/30"
+                    : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                <IconBulb size={14} />
+                <span>Features</span>
+              </button>
+              <button
+                onClick={() => setActiveTab("bug")}
+                className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                  activeTab === "bug"
+                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                    : "text-neutral-400 hover:text-white"
+                }`}
+              >
+                <IconBug size={14} />
+                <span>Bugs</span>
+              </button>
+            </div>
 
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-neutral-400">Sort by:</span>
-            <div className="flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5">
-              <button
-                onClick={() => setActiveSort("top")}
-                className={`px-2.5 py-1 rounded-md transition-all font-medium ${
-                  activeSort === "top"
-                    ? "bg-white/15 text-white"
-                    : "text-neutral-400 hover:text-neutral-200"
-                }`}
-              >
-                Most Upvoted
-              </button>
-              <button
-                onClick={() => setActiveSort("latest")}
-                className={`px-2.5 py-1 rounded-md transition-all font-medium ${
-                  activeSort === "latest"
-                    ? "bg-white/15 text-white"
-                    : "text-neutral-400 hover:text-neutral-200"
-                }`}
-              >
-                Latest
-              </button>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="text-neutral-500 shrink-0">Sort</span>
+              <div className="flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5">
+                <button
+                  onClick={() => setActiveSort("top")}
+                  className={`px-2.5 py-1.5 rounded-md transition-all font-medium ${
+                    activeSort === "top"
+                      ? "bg-white/15 text-white"
+                      : "text-neutral-400 hover:text-neutral-200"
+                  }`}
+                >
+                  Top
+                </button>
+                <button
+                  onClick={() => setActiveSort("latest")}
+                  className={`px-2.5 py-1.5 rounded-md transition-all font-medium ${
+                    activeSort === "latest"
+                      ? "bg-white/15 text-white"
+                      : "text-neutral-400 hover:text-neutral-200"
+                  }`}
+                >
+                  Latest
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -460,12 +458,13 @@ export default function FeedbackPage() {
               return (
                 <div
                   key={item.id}
-                  className="glass-panel glass-panel-hover rounded-2xl p-5 sm:p-6 flex items-start gap-4 transition-all"
+                  className="glass-panel glass-panel-hover rounded-2xl p-4 sm:p-6 flex items-start gap-3 sm:gap-4 transition-all"
                 >
-                  {/* Upvote Button */}
                   <button
                     onClick={() => handleUpvote(item.id)}
-                    className={`flex flex-col items-center justify-center min-w-[52px] py-2 px-2 rounded-xl border transition-all ${
+                    aria-pressed={isUpvoted}
+                    aria-label={isUpvoted ? "Remove upvote" : "Upvote"}
+                    className={`flex flex-col items-center justify-center min-w-[48px] sm:min-w-[52px] min-h-[52px] py-2 px-2 rounded-xl border transition-all ${
                       isUpvoted
                         ? "bg-orange-500/20 border-orange-500/50 text-orange-400 shadow-md shadow-orange-500/20"
                         : "bg-white/5 border-white/10 text-neutral-400 hover:bg-white/10 hover:text-white hover:border-white/20"

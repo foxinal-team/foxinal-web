@@ -62,9 +62,12 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to submit feedback";
+    const missingConfig = message.includes("not configured");
     return NextResponse.json(
-      { success: false, error: "Failed to submit feedback" },
-      { status: 500 }
+      { success: false, error: message },
+      { status: missingConfig ? 503 : 500 }
     );
   }
 }

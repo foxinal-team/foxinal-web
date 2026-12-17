@@ -7,16 +7,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://foxinal.dev"),
-  title: "Foxinal — The Modern, Local-First SSH & SFTP Client for Developers",
+  title: "Foxinal — SSH connections, organized.",
   description:
-    "Blazing-fast terminal, dual-pane remote file manager, inline file inspector, and zero-knowledge encrypted vault. Engineered with Rust and Tauri.",
+    "Local-first SSH & SFTP desktop client. Nested host groups, multi-tab terminals, dual-pane files, and an optional encrypted vault. Built with Tauri and Rust.",
   keywords: [
     "SSH client",
     "SFTP client",
     "Tauri",
     "Rust",
     "Terminal",
-    "POSIX permissions",
+    "local-first",
     "developer tools",
     "sysadmin",
   ],
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     apple: "/app-icon.png",
   },
   openGraph: {
-    title: "Foxinal — Modern Local-First SSH & SFTP Client",
+    title: "Foxinal — SSH connections, organized.",
     description:
-      "Blazing-fast terminal, dual-pane remote file manager, inline POSIX inspector, and zero-knowledge encrypted vault.",
+      "Local-first SSH & SFTP for macOS and Linux. Nested groups, terminals, dual-pane SFTP, optional vault.",
     url: "https://foxinal.dev",
     siteName: "Foxinal",
     images: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
         url: "/app-icon.png",
         width: 1024,
         height: 1024,
-        alt: "Foxinal Logo",
+        alt: "Foxinal",
       },
     ],
     locale: "en_US",
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Foxinal — Modern Local-First SSH & SFTP Client",
+    title: "Foxinal — SSH connections, organized.",
     description:
-      "Blazing-fast terminal, dual-pane remote file manager, inline POSIX inspector, and zero-knowledge encrypted vault.",
+      "Local-first SSH & SFTP for macOS and Linux. Nested groups, terminals, dual-pane SFTP, optional vault.",
     images: ["/app-icon.png"],
   },
 };
@@ -66,10 +66,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-[#0B0B10] text-[#F5F5F7] antialiased selection:bg-orange-500/30 selection:text-white">
+      <body className="min-h-screen flex flex-col font-sans bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-orange-500/30 selection:text-[var(--submit-fg)]">
         <Atmosphere />
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 w-full min-w-0">{children}</main>
         <Footer />
         <Toaster position="bottom-right" richColors theme="dark" />
       </body>

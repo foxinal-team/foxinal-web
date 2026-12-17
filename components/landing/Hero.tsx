@@ -1,70 +1,87 @@
-import React from "react";
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
-import {
-  IconCpu,
-  IconShieldLock,
-  IconBrandRust,
-  IconSparkles,
-  IconArrowRight,
-  IconCheck,
-} from "@tabler/icons-react";
+import { IconArrowRight, IconBrandApple, IconBrandUbuntu } from "@tabler/icons-react";
 import { DownloadCTA } from "./DownloadCTA";
-import { Badge } from "@/components/ui/badge";
 
 export function Hero() {
   return (
-    <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center text-center space-y-8 max-w-4xl mx-auto">
-          {/* Release Announcement Pill */}
-          <Link
-            href="/changelog"
-            className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1.5 text-xs font-medium text-orange-300 transition-all hover:bg-orange-500/20 hover:border-orange-500/50 hover:scale-[1.02]"
-          >
-            <span className="flex h-2 w-2 rounded-full bg-orange-400 animate-pulse" />
-            <span className="font-semibold text-white">v0.2.0 is live:</span>
-            <span>SFTP Image Viewer & POSIX Octal Inspector</span>
-            <IconArrowRight size={14} stroke={2} className="text-orange-400" />
-          </Link>
+    <section className="relative overflow-hidden pt-8 pb-10 sm:pt-10 sm:pb-12 md:pt-12 md:pb-14">
+      <div className="pointer-events-none absolute inset-0 fox-hero-mesh" aria-hidden />
+      <div
+        className="pointer-events-none absolute left-1/2 top-[6%] h-[50vw] max-h-[360px] w-[115%] -translate-x-1/2 fox-hero-grid"
+        aria-hidden
+      />
 
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white font-sans leading-[1.08]">
-            The Modern,{" "}
-            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-amber-400 bg-clip-text text-transparent">
-              Local-First
-            </span>{" "}
-            SSH & SFTP Client
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-lg sm:text-xl text-neutral-300 max-w-2xl leading-relaxed font-normal">
-            Blazing-fast terminal, dual-pane remote file manager, inline POSIX
-            file inspector, and zero-knowledge encrypted vault. Engineered with
-            native Rust and Tauri.
-          </p>
-
-          {/* OS Download Selector */}
-          <div className="pt-2">
-            <DownloadCTA size="lg" />
+      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-center text-center gap-5 sm:gap-6 md:gap-7">
+          <div className="fox-rise">
+            <span className="fox-status-chip">Local-first · Online</span>
           </div>
 
-          {/* Trust Badges */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-y-3 gap-x-6 text-xs text-neutral-400">
-            <div className="flex items-center gap-1.5">
-              <IconCheck size={16} stroke={2.5} className="text-emerald-400" />
-              <span>Native Rust & Tauri v2</span>
+          <div className="fox-rise fox-rise-delay-1 relative flex flex-col items-center gap-3.5 sm:gap-4">
+            <div className="relative flex items-center justify-center">
+              <Image
+                src="/logo.svg"
+                alt=""
+                width={96}
+                height={96}
+                priority
+                className="fox-brand-glow h-16 w-16 sm:h-[4.75rem] sm:w-[4.75rem] md:h-20 md:w-20"
+              />
             </div>
-            <div className="flex items-center gap-1.5">
-              <IconCheck size={16} stroke={2.5} className="text-emerald-400" />
-              <span>Zero Cloud Telemetry</span>
+
+            <h1 className="fox-text-shimmer font-sans text-[2.4rem] leading-none sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight">
+              Foxinal
+            </h1>
+
+            <div
+              className="fox-hud-frame hidden sm:flex items-center gap-3.5 rounded-lg px-3.5 py-1.5"
+              aria-hidden
+            >
+              <span className="fox-telemetry">ssh · ready</span>
+              <span className="h-3 w-px bg-white/15" />
+              <span className="fox-telemetry">sftp · dual</span>
+              <span className="h-3 w-px bg-white/15" />
+              <span className="fox-telemetry text-emerald-400/80">vault · local</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <IconCheck size={16} stroke={2.5} className="text-emerald-400" />
-              <span>AES-256-GCM Vault</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <IconCheck size={16} stroke={2.5} className="text-emerald-400" />
-              <span>~45MB Baseline RAM</span>
+          </div>
+
+          <div className="fox-rise fox-rise-delay-2 space-y-2 max-w-xl sm:max-w-2xl px-1">
+            <p className="text-base sm:text-xl md:text-2xl text-neutral-100 font-medium tracking-tight">
+              SSH connections,{" "}
+              <span className="text-orange-300">organized.</span>
+            </p>
+            <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+              Nested groups, multi-tab terminals, and dual-pane SFTP — private by
+              default. Your hosts stay on your machine.
+            </p>
+          </div>
+
+          <div
+            id="download"
+            className="fox-rise fox-rise-delay-3 flex w-full max-w-md flex-col items-center gap-3 scroll-mt-24"
+          >
+            <DownloadCTA size="lg" layout="stack" />
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs text-neutral-500 font-mono tracking-wide">
+              <span className="inline-flex items-center gap-1.5">
+                <IconBrandApple size={14} stroke={1.75} />
+                macOS
+              </span>
+              <span className="text-neutral-700">/</span>
+              <span className="inline-flex items-center gap-1.5">
+                <IconBrandUbuntu size={14} stroke={1.75} />
+                Linux
+              </span>
+              <span className="text-neutral-700">/</span>
+              <Link
+                href="/changelog"
+                className="inline-flex items-center gap-1 text-neutral-400 hover:text-orange-300 transition-colors"
+              >
+                Changelog
+                <IconArrowRight size={14} stroke={2} />
+              </Link>
             </div>
           </div>
         </div>

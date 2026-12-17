@@ -20,19 +20,32 @@ foxinal-web/
 │   ├── feedback/             # Feedback board UI
 │   └── api/                  # changelog + feedback API routes
 ├── components/
-│   ├── landing/              # Hero, showcase, bento, CTA, support
+│   ├── landing/              # Hero, FeatureSections, LocalFirst, DownloadCTA
 │   └── ui/
-├── lib/                      # supabase, types, mock-data, utils
+├── lib/                      # supabase, types, utils
 └── supabase/migrations/      # DB migrations
 ```
 
 ## Rules
 
 1. **Site vs app** — this repo is marketing + changelog + feedback. Do not implement desktop SSH/SFTP/vault features here.
-2. **Secrets** — Supabase keys only via env; never commit `.env` or service-role keys.
-3. **Types** — keep `lib/types.ts` aligned with API responses and Supabase tables (`Changelog`, `Feedback`, etc.).
-4. **Reuse UI** — extend `components/landing/*` and `components/ui/*` before inventing parallel layouts.
-5. **Docs sync** — if routes, data models, or env requirements change, update this file in the same task.
+2. **Design tokens** — match `foxinal-app` dark theme + [`../foxinal-app/DESIGN.md`](../foxinal-app/DESIGN.md): background `oklch(0.14 0.015 280)` (`#0B0B10`), surface-solid `#14141E`, fox `#ea580c` with dark ladder `fox-deep #f97316` / `fox-bright #fb923c`, `--submit-fg #fff7ed`, `--radius 0.875rem`, Space Grotesk + JetBrains Mono. Prefer CSS vars over hardcoded hex in layout/chrome.
+3. **No fake data** — if Supabase is unset or empty, changelog/feedback show empty states. Do not ship mock lists.
+4. **Secrets** — Supabase keys only via env; never commit `.env` or service-role keys. Copy `.env.example` → `.env.local`.
+5. **Types** — keep `lib/types.ts` aligned with API responses and Supabase tables (`Changelog`, `Feedback`, etc.).
+6. **Reuse UI** — extend `components/landing/*` and `components/ui/*` before inventing parallel layouts.
+7. **Docs sync** — if routes, data models, or env requirements change, update this file in the same task.
+
+## Supabase setup
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. SQL Editor → paste & run `supabase/migrations/001_init.sql`.
+3. Project Settings → API → copy **Project URL** and **anon public** key into `.env.local`:
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   ```
+4. Restart `pnpm dev`. Feedback/changelog then read/write real tables.
 
 ## Commands
 

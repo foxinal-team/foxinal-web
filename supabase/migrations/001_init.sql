@@ -96,6 +96,18 @@ EXCEPTION
   WHEN duplicate_object THEN null;
 END $$;
 
+DO $$ BEGIN
+  CREATE POLICY "Public delete feedback_upvotes" ON feedback_upvotes FOR DELETE USING (true);
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
+DO $$ BEGIN
+  CREATE POLICY "Public update feedback upvotes" ON feedback FOR UPDATE USING (true) WITH CHECK (true);
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
 -- Seed initial release note
 INSERT INTO changelogs (version, release_date, title, summary, content_markdown)
 VALUES (

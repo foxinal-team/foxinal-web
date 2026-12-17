@@ -1,37 +1,46 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Changelog, Feedback, FeedbackType, FeedbackStatus } from "./types";
-import { MOCK_CHANGELOGS, MOCK_FEEDBACK } from "./mock-data";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+/** Prefer publishable key; legacy anon JWT still works */
+const supabaseKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 export const supabase: SupabaseClient | null =
-  supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+  supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
-// In-memory runtime state for development/fallback when Supabase is not yet configured
-let inMemoryFeedback: Feedback[] = [...MOCK_FEEDBACK];
-let inMemoryUpvotes: Set<string> = new Set();
+function requireSupabase(): SupabaseClient {
+  if (!supabase) {
+    throw new Error(
+      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or ANON_KEY)."
+    );
+  }
+  return supabase;
+}
 
 /**
  * Fetch all published changelogs sorted by release_date DESC
  */
 export async function getChangelogs(): Promise<Changelog[]> {
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from("changelogs")
-        .select("*")
-        .eq("is_published", true)
-        .order("release_date", { ascending: false });
+  if (!supabase) return [];
 
-      if (!error && data && data.length > 0) {
-        return data as Changelog[];
-      }
-    } catch (e) {
-      console.warn("Supabase fetch changelogs failed, using fallback:", e);
+  try {
+    const { data, error } = await supabase
+      .from("changelogs")
+      .select("*")
+      .eq("is_published", true)
+      .order("release_date", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetch changelogs failed:", error.message);
+      return [];
     }
+    return (data as Changelog[]) || [];
+  } catch (e) {
+    console.warn("Supabase fetch changelogs failed:", e);
+    return [];
   }
-  return MOCK_CHANGELOGS;
 }
 
 /**
@@ -50,56 +59,47 @@ export async function getFeedbackList(
   sort: string = "top",
   clientHash?: string
 ): Promise<Feedback[]> {
-  let list: Feedback[] = [];
+  if (!supabase) return [];
 
-  if (supabase) {
-    try {
-      let query = supabase.from("feedback").select("*");
-      if (type === "feature" || type === "bug") {
-        query = query.eq("type", type);
-      }
-      if (sort === "latest") {
-        query = query.order("created_at", { ascending: false });
-      } else {
-        query = query.order("upvotes", { ascending: false });
-      }
-
-      const { data, error } = await query;
-      if (!error && data) {
-        list = data as Feedback[];
-      }
-    } catch (e) {
-      console.warn("Supabase fetch feedback failed, using fallback:", e);
-      list = [...inMemoryFeedback];
+  try {
+    let query = supabase.from("feedback").select("*");
+    if (type === "feature" || type === "bug") {
+      query = query.eq("type", type);
     }
-  } else {
-    list = [...inMemoryFeedback];
-  }
+    if (sort === "latest") {
+      query = query.order("created_at", { ascending: false });
+    } else {
+      query = query.order("upvotes", { ascending: false });
+    }
 
-  // Fallback filtering & sorting
-  if (list.length === 0 && inMemoryFeedback.length > 0) {
-    list = [...inMemoryFeedback];
-  }
+    const { data, error } = await query;
+    if (error) {
+      console.warn("Supabase fetch feedback failed:", error.message);
+      return [];
+    }
 
-  if (type === "feature" || type === "bug") {
-    list = list.filter((item) => item.type === type);
-  }
+    let list = (data as Feedback[]) || [];
 
-  if (sort === "latest") {
-    list.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  } else {
-    list.sort((a, b) => b.upvotes - a.upvotes);
-  }
+    if (clientHash && list.length > 0) {
+      const ids = list.map((item) => item.id);
+      const { data: votes } = await supabase
+        .from("feedback_upvotes")
+        .select("feedback_id")
+        .eq("client_hash", clientHash)
+        .in("feedback_id", ids);
 
-  // Mark if current client hash has upvoted
-  if (clientHash) {
-    list = list.map((item) => ({
-      ...item,
-      has_upvoted: inMemoryUpvotes.has(`${item.id}:${clientHash}`),
-    }));
-  }
+      const voted = new Set((votes || []).map((v) => v.feedback_id as string));
+      list = list.map((item) => ({
+        ...item,
+        has_upvoted: voted.has(item.id),
+      }));
+    }
 
-  return list;
+    return list;
+  } catch (e) {
+    console.warn("Supabase fetch feedback failed:", e);
+    return [];
+  }
 }
 
 /**
@@ -112,107 +112,74 @@ export async function createFeedback(entry: {
   author_name?: string;
   author_email?: string;
 }): Promise<Feedback> {
-  const newFeedback: Feedback = {
-    id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `fb-${Date.now()}`,
-    type: entry.type,
-    title: entry.title.trim(),
-    description: entry.description.trim(),
-    author_name: entry.author_name?.trim() || "Anonymous",
-    author_email: entry.author_email?.trim() || null,
-    status: "under_review" as FeedbackStatus,
-    upvotes: 1,
-    created_at: new Date().toISOString(),
-  };
+  const client = requireSupabase();
 
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from("feedback")
-        .insert([
-          {
-            type: newFeedback.type,
-            title: newFeedback.title,
-            description: newFeedback.description,
-            author_name: newFeedback.author_name,
-            author_email: newFeedback.author_email,
-            status: "under_review",
-            upvotes: 1,
-          },
-        ])
-        .select()
-        .single();
+  const { data, error } = await client
+    .from("feedback")
+    .insert([
+      {
+        type: entry.type,
+        title: entry.title.trim(),
+        description: entry.description.trim(),
+        author_name: entry.author_name?.trim() || "Anonymous",
+        author_email: entry.author_email?.trim() || null,
+        status: "under_review" as FeedbackStatus,
+        upvotes: 1,
+      },
+    ])
+    .select()
+    .single();
 
-      if (!error && data) {
-        return data as Feedback;
-      }
-    } catch (e) {
-      console.warn("Supabase create feedback failed, using fallback:", e);
-    }
+  if (error || !data) {
+    throw new Error(error?.message || "Failed to create feedback");
   }
 
-  // Add to fallback in-memory store
-  inMemoryFeedback.unshift(newFeedback);
-  return newFeedback;
+  return data as Feedback;
 }
 
 /**
- * Toggle or increment upvote for feedback
+ * Toggle upvote for feedback
  */
 export async function upvoteFeedback(
   feedbackId: string,
   clientHash: string
 ): Promise<{ success: boolean; upvotes: number; action: "added" | "removed" | "already_voted" }> {
-  const key = `${feedbackId}:${clientHash}`;
+  const client = requireSupabase();
 
-  if (supabase) {
-    try {
-      // Check deduplication table
-      const { data: existingVote } = await supabase
-        .from("feedback_upvotes")
-        .select("id")
-        .eq("feedback_id", feedbackId)
-        .eq("client_hash", clientHash)
-        .maybeSingle();
+  const { data: existingVote } = await client
+    .from("feedback_upvotes")
+    .select("id")
+    .eq("feedback_id", feedbackId)
+    .eq("client_hash", clientHash)
+    .maybeSingle();
 
-      if (existingVote) {
-        // Remove vote
-        await supabase.from("feedback_upvotes").delete().eq("feedback_id", feedbackId).eq("client_hash", clientHash);
-        
-        // Decrement feedback upvote count
-        const { data: current } = await supabase.from("feedback").select("upvotes").eq("id", feedbackId).single();
-        const newCount = Math.max(1, (current?.upvotes || 1) - 1);
-        await supabase.from("feedback").update({ upvotes: newCount }).eq("id", feedbackId);
-        inMemoryUpvotes.delete(key);
-        return { success: true, upvotes: newCount, action: "removed" };
-      } else {
-        // Insert vote
-        await supabase.from("feedback_upvotes").insert([{ feedback_id: feedbackId, client_hash: clientHash }]);
-        
-        // Increment feedback upvote count
-        const { data: current } = await supabase.from("feedback").select("upvotes").eq("id", feedbackId).single();
-        const newCount = (current?.upvotes || 0) + 1;
-        await supabase.from("feedback").update({ upvotes: newCount }).eq("id", feedbackId);
-        inMemoryUpvotes.add(key);
-        return { success: true, upvotes: newCount, action: "added" };
-      }
-    } catch (e) {
-      console.warn("Supabase upvote failed, using in-memory store:", e);
-    }
+  if (existingVote) {
+    await client
+      .from("feedback_upvotes")
+      .delete()
+      .eq("feedback_id", feedbackId)
+      .eq("client_hash", clientHash);
+
+    const { data: current } = await client
+      .from("feedback")
+      .select("upvotes")
+      .eq("id", feedbackId)
+      .single();
+    const newCount = Math.max(1, (current?.upvotes || 1) - 1);
+    await client.from("feedback").update({ upvotes: newCount }).eq("id", feedbackId);
+    return { success: true, upvotes: newCount, action: "removed" };
   }
 
-  // In-memory fallback
-  const itemIndex = inMemoryFeedback.findIndex((f) => f.id === feedbackId);
-  if (itemIndex === -1) {
-    return { success: false, upvotes: 0, action: "already_voted" };
-  }
+  await client
+    .from("feedback_upvotes")
+    .insert([{ feedback_id: feedbackId, client_hash: clientHash }]);
 
-  if (inMemoryUpvotes.has(key)) {
-    inMemoryUpvotes.delete(key);
-    inMemoryFeedback[itemIndex].upvotes = Math.max(1, inMemoryFeedback[itemIndex].upvotes - 1);
-    return { success: true, upvotes: inMemoryFeedback[itemIndex].upvotes, action: "removed" };
-  } else {
-    inMemoryUpvotes.add(key);
-    inMemoryFeedback[itemIndex].upvotes += 1;
-    return { success: true, upvotes: inMemoryFeedback[itemIndex].upvotes, action: "added" };
-  }
+  const { data: current } = await client
+    .from("feedback")
+    .select("upvotes")
+    .eq("id", feedbackId)
+    .single();
+  const newCount = (current?.upvotes || 0) + 1;
+  await client.from("feedback").update({ upvotes: newCount }).eq("id", feedbackId);
+  return { success: true, upvotes: newCount, action: "added" };
 }

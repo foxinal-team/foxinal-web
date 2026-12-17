@@ -7,8 +7,6 @@ import { formatDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  IconHistory,
-  IconDownload,
   IconBrandApple,
   IconBrandWindows,
   IconBrandUbuntu,
@@ -28,32 +26,39 @@ export default async function ChangelogPage() {
   const changelogs = await getChangelogs();
 
   return (
-    <div className="py-12 sm:py-16 md:py-20">
+    <div className="py-10 sm:py-14 md:py-20">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="space-y-4 mb-12 sm:mb-16 text-center sm:text-left">
+        <div className="space-y-3 sm:space-y-4 mb-10 sm:mb-14 md:mb-16">
           <Badge variant="fox" className="px-3 py-1 text-xs">
-            Release History & Updates
+            Release history
           </Badge>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white font-sans">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white font-sans">
             Changelog
           </h1>
-          <p className="text-neutral-400 text-sm sm:text-base max-w-2xl">
-            Keep track of all major releases, feature additions, performance optimizations, and bug fixes in Foxinal.
+          <p className="text-neutral-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+            Major releases, features, and fixes for the Foxinal desktop client.
           </p>
         </div>
 
-        {/* Timeline list */}
-        <div className="space-y-12 relative before:absolute before:inset-0 before:left-3.5 sm:before:left-5 before:h-full before:w-0.5 before:bg-white/10">
+        {changelogs.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-14 text-center space-y-2">
+            <h2 className="text-lg font-semibold text-white">No releases yet</h2>
+            <p className="text-sm text-neutral-400 max-w-md mx-auto">
+              Changelog entries will appear here once Supabase is connected and
+              published rows exist in the{" "}
+              <span className="font-mono text-neutral-300">changelogs</span> table.
+            </p>
+          </div>
+        ) : (
+        <div className="space-y-8 sm:space-y-12 relative before:absolute before:inset-y-0 before:left-3.5 sm:before:left-5 before:w-px before:bg-white/10">
           {changelogs.map((item, index) => {
             const isLatest = index === 0;
 
             return (
               <article
                 key={item.id}
-                className="relative pl-10 sm:pl-14 space-y-6 group"
+                className="relative pl-10 sm:pl-14 space-y-4 sm:space-y-6 group"
               >
-                {/* Timeline node */}
                 <div
                   className={`absolute left-0 top-1.5 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border ${
                     isLatest
@@ -64,16 +69,15 @@ export default async function ChangelogPage() {
                   <IconRocket size={16} stroke={1.75} />
                 </div>
 
-                {/* Card Header & Content */}
-                <div className="glass-panel glass-panel-hover rounded-2xl p-6 sm:p-8 space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                    <div className="flex items-center gap-3">
+                <div className="glass-panel glass-panel-hover rounded-2xl p-5 sm:p-8 space-y-5 sm:space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                       <span className="text-2xl sm:text-3xl font-bold font-mono text-white">
                         v{item.version}
                       </span>
                       {isLatest && (
                         <Badge variant="fox" className="text-xs px-2.5 py-0.5 font-semibold">
-                          Latest Release
+                          Latest
                         </Badge>
                       )}
                     </div>
@@ -164,7 +168,7 @@ export default async function ChangelogPage() {
                             asChild
                             variant="secondary"
                             size="sm"
-                            className="h-8 text-xs font-mono"
+                            className="h-9 sm:h-8 text-xs font-mono"
                           >
                             <a
                               href={item.download_urls.linux_appimage}
@@ -176,6 +180,23 @@ export default async function ChangelogPage() {
                             </a>
                           </Button>
                         )}
+                        {item.download_urls.linux_deb && (
+                          <Button
+                            asChild
+                            variant="secondary"
+                            size="sm"
+                            className="h-9 sm:h-8 text-xs font-mono"
+                          >
+                            <a
+                              href={item.download_urls.linux_deb}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <IconBrandUbuntu size={14} className="text-amber-400 mr-1" />
+                              Linux (.deb)
+                            </a>
+                          </Button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -184,6 +205,7 @@ export default async function ChangelogPage() {
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );
