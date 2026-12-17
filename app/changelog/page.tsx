@@ -44,9 +44,9 @@ export default async function ChangelogPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-14 text-center space-y-2">
             <h2 className="text-lg font-semibold text-white">No releases yet</h2>
             <p className="text-sm text-neutral-400 max-w-md mx-auto">
-              Changelog entries will appear here once Supabase is connected and
-              published rows exist in the{" "}
-              <span className="font-mono text-neutral-300">changelogs</span> table.
+              Published GitHub Releases from{" "}
+              <span className="font-mono text-neutral-300">foxinal-app</span> show
+              up here automatically.
             </p>
           </div>
         ) : (

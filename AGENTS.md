@@ -8,7 +8,7 @@
 |-------|------|
 | App | Next.js (App Router) · React 19 · TypeScript |
 | UI | Tailwind CSS v4 · Radix / shadcn-style `components/ui` · Tabler Icons |
-| Data | Supabase (`lib/supabase.ts`) — changelog, feedback, upvotes |
+| Data | Supabase — feedback/upvotes · GitHub Releases — changelog (`lib/github-releases.ts`) |
 
 ## Layout
 
@@ -30,7 +30,7 @@ foxinal-web/
 
 1. **Site vs app** — this repo is marketing + changelog + feedback. Do not implement desktop SSH/SFTP/vault features here.
 2. **Design tokens** — match `foxinal-app` dark theme + [`../foxinal-app/DESIGN.md`](../foxinal-app/DESIGN.md): background `oklch(0.14 0.015 280)` (`#0B0B10`), surface-solid `#14141E`, fox `#ea580c` with dark ladder `fox-deep #f97316` / `fox-bright #fb923c`, `--submit-fg #fff7ed`, `--radius 0.875rem`, Space Grotesk + JetBrains Mono. Prefer CSS vars over hardcoded hex in layout/chrome.
-3. **No fake data** — if Supabase is unset or empty, changelog/feedback show empty states. Do not ship mock lists.
+3. **No fake data** — if Supabase/GitHub is empty or unreachable, show empty states. Do not ship mock lists. Changelog is sourced from `foxinal-app` GitHub Releases (not the Supabase `changelogs` table).
 4. **Secrets** — Supabase keys only via env; never commit `.env` or service-role keys. Copy `.env.example` → `.env.local`.
 5. **Types** — keep `lib/types.ts` aligned with API responses and Supabase tables (`Changelog`, `Feedback`, etc.).
 6. **Reuse UI** — extend `components/landing/*` and `components/ui/*` before inventing parallel layouts.

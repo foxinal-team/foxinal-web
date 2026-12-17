@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Changelog, Feedback, FeedbackType, FeedbackStatus } from "./types";
+import { getChangelogsFromGitHub } from "./github-releases";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 /** Prefer publishable key; legacy anon JWT still works */
@@ -20,27 +21,10 @@ function requireSupabase(): SupabaseClient {
 }
 
 /**
- * Fetch all published changelogs sorted by release_date DESC
+ * Changelog comes from GitHub Releases (foxinal-app), not Supabase.
  */
 export async function getChangelogs(): Promise<Changelog[]> {
-  if (!supabase) return [];
-
-  try {
-    const { data, error } = await supabase
-      .from("changelogs")
-      .select("*")
-      .eq("is_published", true)
-      .order("release_date", { ascending: false });
-
-    if (error) {
-      console.warn("Supabase fetch changelogs failed:", error.message);
-      return [];
-    }
-    return (data as Changelog[]) || [];
-  } catch (e) {
-    console.warn("Supabase fetch changelogs failed:", e);
-    return [];
-  }
+  return getChangelogsFromGitHub();
 }
 
 /**
