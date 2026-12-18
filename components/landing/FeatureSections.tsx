@@ -215,7 +215,7 @@ function PanelChrome({ title, trailing }: { title: string; trailing?: string }) 
 function FeaturePanel({ featureId, title }: { featureId: string; title: string }) {
   if (featureId === "inventory") {
     return (
-      <div className="fox-panel fox-hud-corners rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
+      <div className="fox-panel rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
         <PanelChrome title={title.toLowerCase()} trailing="search · nested" />
         <div className="space-y-2 text-neutral-300">
           <p className="text-neutral-500">▾ production</p>
@@ -237,7 +237,7 @@ function FeaturePanel({ featureId, title }: { featureId: string; title: string }
 
   if (featureId === "terminal") {
     return (
-      <div className="fox-panel fox-hud-corners rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
+      <div className="fox-panel rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
         <PanelChrome title="sessions" />
         <div className="flex flex-wrap items-center gap-2 text-neutral-500 pb-3 mb-3 -mt-1">
           <span className="rounded-md bg-white/10 px-2 py-0.5 text-neutral-200">local</span>
@@ -267,7 +267,7 @@ function FeaturePanel({ featureId, title }: { featureId: string; title: string }
 
   if (featureId === "sftp") {
     return (
-      <div className="fox-panel fox-hud-corners rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
+      <div className="fox-panel rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
         <PanelChrome title="sftp" trailing="dual-pane" />
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <div className="min-w-0">
@@ -297,7 +297,7 @@ function FeaturePanel({ featureId, title }: { featureId: string; title: string }
   }
 
   return (
-    <div className="fox-panel fox-hud-corners rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
+    <div className="fox-panel rounded-2xl p-4 sm:p-6 font-mono text-[12px] sm:text-[13px] leading-relaxed">
       <PanelChrome title="settings → security" trailing="vault on" />
       <div className="space-y-2.5 text-neutral-300">
         <p className="flex items-center justify-between gap-3">

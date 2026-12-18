@@ -44,7 +44,7 @@ export function LocalFirst() {
             return (
               <div
                 key={point.title}
-                className="fox-panel fox-hud-corners rounded-2xl p-5 sm:p-6 space-y-3.5"
+                className="fox-panel rounded-2xl p-5 sm:p-6 space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/25 bg-orange-500/10">
