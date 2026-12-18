@@ -71,6 +71,9 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  verification: {
+    google: "x9Ncgn6cRDV1Boj-JJWFk_3egRl_DuIKcfotE36ik58",
+  },
   other: {
     "github:repo": siteConfig.githubApp,
   },
