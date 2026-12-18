@@ -367,7 +367,7 @@ export default function FeedbackPage() {
           </Dialog>
         </div>
 
-        <div className="sticky top-16 z-30 -mx-4 sm:mx-0 px-4 sm:px-0 py-3 mb-6 sm:mb-8 border-b border-white/10 bg-[#0B0B10]/90 backdrop-blur-xl">
+        <div className="sticky top-16 z-30 -mx-4 sm:mx-0 px-4 sm:px-0 py-3 mb-6 sm:mb-8 border-b border-white/10 bg-transparent backdrop-blur-xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-900/60 border border-white/10 overflow-x-auto">
               <button
